@@ -1,21 +1,199 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simple To-Do List</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List</title>
+    <style>
+        /* Basic CSS Styling for the To-Do List */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        #taskInput {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px 0 0 5px;
+            font-size: 16px;
+        }
+
+        #addTaskBtn {
+            padding: 10px 15px;
+            background-color: #5cb85c;
+            color: white;
+            border: none;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #addTaskBtn:hover {
+            background-color: #4cae4c;
+        }
+
+        #taskList {
+            list-style: none;
+            padding: 0;
+        }
+
+        #taskList li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #eee;
+            border-radius: 5px;
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+
+        #taskList li:hover {
+            background: #e0e0e0;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: #888;
+            background: #d4edda !important; /* Lighter background for completed task */
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+    </style>
 </head>
 <body>
-  <div class="container">
-    <h1>My To-Do List</h1>
-    <div class="input-section">
-      <input type="text" id="taskInput" placeholder="Add a new task...">
-      <button id="addTaskBtn">Add Task</button>
+
+    <div class="container">
+        <h1>📝 My To-Do List</h1>
+        
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Add a new task...">
+            <button id="addTaskBtn">Add</button>
+        </div>
+
+        <ul id="taskList">
+            </ul>
     </div>
-    <ul id="taskList"></ul>
-    <button id="clearAllBtn" class="clear-btn">Clear All</button>
-  </div>
-  <script src="script.js"></script>
+
+    <script>
+        // JavaScript for To-Do List Functionality
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const taskInput = document.getElementById('taskInput');
+            const addTaskBtn = document.getElementById('addTaskBtn');
+            const taskList = document.getElementById('taskList');
+
+            // Function to add a new task
+            function addTask() {
+                const taskText = taskInput.value.trim();
+
+                if (taskText === "") {
+                    alert("Please enter a task!");
+                    return;
+                }
+
+                // 1. Create the new list item
+                const listItem = document.createElement('li');
+                
+                // Create a span for the text
+                const taskSpan = document.createElement('span');
+                taskSpan.textContent = taskText;
+                listItem.appendChild(taskSpan);
+
+                // 2. Create the delete button
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.className = 'delete-btn';
+                
+                // Add event listener to delete button
+                deleteBtn.addEventListener('click', (e) => {
+                    // Stop the click event from propagating to the li (which would toggle 'completed')
+                    e.stopPropagation(); 
+                    listItem.remove();
+                });
+                
+                // Append the delete button to the list item
+                listItem.appendChild(deleteBtn);
+
+                // 3. Add event listener to toggle 'completed' class on click of the list item
+                listItem.addEventListener('click', () => {
+                    listItem.classList.toggle('completed');
+                });
+
+                // 4. Append the new list item to the task list
+                taskList.appendChild(listItem);
+
+                // 5. Clear the input field
+                taskInput.value = '';
+                taskInput.focus(); // Keep focus on the input field
+            }
+
+            // Event listener for the "Add" button
+            addTaskBtn.addEventListener('click', addTask);
+
+            // Event listener for the Enter key in the input field
+            taskInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addTask();
+                }
+            });
+
+            // Initial example task
+            const initialTask = document.createElement('li');
+            initialTask.innerHTML = `
+                <span>Example: Click me to complete!</span>
+                <button class="delete-btn">Delete</button>
+            `;
+            initialTask.querySelector('.delete-btn').addEventListener('click', (e) => {
+                e.stopPropagation(); 
+                initialTask.remove();
+            });
+            initialTask.addEventListener('click', () => {
+                initialTask.classList.toggle('completed');
+            });
+            taskList.appendChild(initialTask);
+        });
+    </script>
 </body>
 </html>
